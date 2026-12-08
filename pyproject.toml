@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
+requires = ["setuptools>=61,<77", "wheel"]  # 61: pyproject metadata; <77: the license table below works on Python 3.8 and stays supported
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,11 +7,10 @@ name = "kitscenes-e2e-eval"
 dynamic = ["version"]  # src/kitscenes_e2e_eval/_version.py
 description = "Evaluation of the KITScenes Multimodal end-to-end (planning) benchmark."
 readme = "README.md"
-license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE"]
+license = { text = "Apache-2.0" }  # LICENSE and NOTICE are included by setuptools by default
 authors = [{ name = "Frank Bieder" }, { name = "Fabian Konstantinidis" }]
-requires-python = ">=3.9"
-dependencies = ["numpy>=1.20"]
+requires-python = ">=3.8"  # the core runs in old model environments; the "build" extra (kitscenes API) needs 3.9
+dependencies = ["numpy>=1.19"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",

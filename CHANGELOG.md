@@ -14,3 +14,10 @@ may change the interface and a patch release (`0.1.0` → `0.1.1`) fixes bugs.
 - `kitscenes-e2e-eval build-eval-set`: generates the evaluation set with the kitscenes API (`pip install ".[build]"`);
   `--no-imu` for the reference trajectories of the KITScenes paper.
 - `kitscenes_e2e_eval.poses`: pose conversions (numpy only).
+- `kitscenes-e2e-eval evaluate`: ADE / FDE at 1–5 s in the convention of the KITScenes paper (5 Hz grid), ADE@3s per
+  scenario, JSON output; no extrapolation beyond a prediction's last point unless `--extrapolate`
+  ([docs/METRICS.md](docs/METRICS.md), [docs/PREDICTION_FORMAT.md](docs/PREDICTION_FORMAT.md)).
+- `kitscenes-e2e-eval table`: Markdown results table for several prediction files.
+- Map compliance: interface only, reported as "—" until its release.
+- The core (evaluation, evaluation-set reader) runs on Python >= 3.8 with numpy >= 1.19, for old model
+  environments ([docs/INSTALL.md](docs/INSTALL.md)).

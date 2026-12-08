@@ -6,9 +6,24 @@ Lanelet2 HD map.
 
 **KITScenes:** [kitscenes.com](https://kitscenes.com/) · [dataset on Hugging Face](https://huggingface.co/datasets/KIT-MRT/KITScenes-Multimodal) · [paper](https://arxiv.org/abs/2606.02956) · [kitscenes API](https://github.com/KIT-MRT/kitscenes) · [all KITScenes repositories](https://github.com/KITScenes)
 
-> **Status:** under construction. The first release (`0.1.0`) will contain the evaluation (displacement
-> errors, drivable-area and lanelet compliance, centreline distance) and the inference scripts for the
-> zero-shot baselines of the paper. Until then, this repository contains no code to run.
+> **Status:** under construction, towards the first release `0.1.0`. Available: the evaluation set and the
+> displacement errors (ADE / FDE). Following: map compliance (drivable area, lanelets, centreline distance) and
+> the inference scripts for the zero-shot baselines of the paper.
+
+## Quick start
+
+```bash
+pip install -e .                                          # numpy only; full setup: docs/INSTALL.md
+kitscenes-e2e-eval evaluate --predictions my_model.jsonl  # ADE / FDE against data/kitscenes_e2e_val.json.gz
+kitscenes-e2e-eval table --predictions "Model A=a.jsonl" "Model B=b.jsonl"   # results table (Markdown)
+```
+
+| Document | Content |
+|---|---|
+| [docs/INSTALL.md](docs/INSTALL.md) | environments: one for evaluation, one per model for inference |
+| [docs/PREDICTION_FORMAT.md](docs/PREDICTION_FORMAT.md) | what a prediction file looks like |
+| [docs/METRICS.md](docs/METRICS.md) | how ADE / FDE are computed (the paper's convention) |
+| [docs/EVAL_SET_FORMAT.md](docs/EVAL_SET_FORMAT.md) | the evaluation set and how it is generated |
 
 ## Design: one evaluation-set file
 
@@ -26,9 +41,9 @@ sweeps through the API, which motion-compensates them. The evaluation itself nee
 default, in which the roll and pitch of the recorded poses are refined with the IMU gyro (positions are not
 changed). The reference trajectories of the KITScenes paper were made from the recorded poses without this
 refinement. In the keyframe frame the two differ by a few millimetres in x/y on average (at most 3.6 cm at 3 s)
-and by up to 28 cm in z at 3 s, so results computed with this repository can differ slightly from the paper's
-numbers. `kitscenes-e2e-eval build-eval-set --no-imu` generates the evaluation set with the paper's reference
-trajectories.
+and by up to 28 cm in z at 3 s. For the eleven models of the paper this leaves ADE and FDE at 3 s unchanged at two
+decimals (mean differences below 0.1 mm, at most 3.6 cm for a single keyframe). `kitscenes-e2e-eval
+build-eval-set --no-imu` generates the evaluation set with the paper's reference trajectories.
 
 ## License
 
