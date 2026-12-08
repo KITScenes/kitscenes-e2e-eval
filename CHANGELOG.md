@@ -7,3 +7,10 @@ may change the interface and a patch release (`0.1.0` → `0.1.1`) fixes bugs.
 ## Unreleased
 
 - Repository set up: licence, package skeleton.
+- Evaluation-set format `kitscenes-e2e-eval/eval-set` v1 and driving-instructions format v1
+  ([docs/EVAL_SET_FORMAT.md](docs/EVAL_SET_FORMAT.md)).
+- `data/`: the driving instructions of the `val` set (version 1.0.0, 483 keyframes), the evaluation set generated
+  from them for dataset release v2.0.0, and a 4-keyframe smoke-test file.
+- `kitscenes-e2e-eval build-eval-set`: generates the evaluation set with the kitscenes API (`pip install ".[build]"`);
+  `--no-imu` for the reference trajectories of the KITScenes paper.
+- `kitscenes_e2e_eval.poses`: pose conversions (numpy only).

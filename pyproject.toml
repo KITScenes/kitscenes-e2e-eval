@@ -11,7 +11,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Frank Bieder" }, { name = "Fabian Konstantinidis" }]
 requires-python = ">=3.9"
-dependencies = []
+dependencies = ["numpy>=1.20"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
@@ -20,12 +20,17 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+# Only for generating the evaluation set (kitscenes-e2e-eval build-eval-set); the evaluation does not need it.
+build = ["kitscenes @ git+https://github.com/KIT-MRT/kitscenes.git@v0.2.0"]
 test = ["pytest"]
 
 [project.urls]
 Homepage = "https://github.com/KITScenes/kitscenes-e2e-eval"
 Repository = "https://github.com/KITScenes/kitscenes-e2e-eval"
 Issues = "https://github.com/KITScenes/kitscenes-e2e-eval/issues"
+
+[project.scripts]
+kitscenes-e2e-eval = "kitscenes_e2e_eval.cli:main"
 
 [tool.setuptools.dynamic]
 version = { attr = "kitscenes_e2e_eval._version.__version__" }

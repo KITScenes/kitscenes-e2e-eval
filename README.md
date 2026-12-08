@@ -10,6 +10,26 @@ Lanelet2 HD map.
 > errors, drivable-area and lanelet compliance, centreline distance) and the inference scripts for the
 > zero-shot baselines of the paper. Until then, this repository contains no code to run.
 
+## Design: one evaluation-set file
+
+The evaluation set is a single JSON file in `data/` (format: [docs/EVAL_SET_FORMAT.md](docs/EVAL_SET_FORMAT.md)).
+It holds everything the evaluation and the inference adapters need besides the sensor data: the keyframes, the
+reference trajectories, the keyframe poses, the camera calibration and the driving commands.
+
+The file was generated from the dataset with the [kitscenes API](https://github.com/KIT-MRT/kitscenes) and
+checked against it. It exists so that the inference does **not** depend on the API: the models run in their own,
+often older environments (some on Python 3.8, which the API does not support), and each adapter only reads this
+file plus the camera images. The one exception for now is lidar: the adapters of lidar-based models load the
+sweeps through the API, which motion-compensates them. The evaluation itself needs neither the API nor torch.
+
+**Note on the reference trajectories.** The evaluation set uses the vehicle orientation of the kitscenes API's
+default, in which the roll and pitch of the recorded poses are refined with the IMU gyro (positions are not
+changed). The reference trajectories of the KITScenes paper were made from the recorded poses without this
+refinement. In the keyframe frame the two differ by a few millimetres in x/y on average (at most 3.6 cm at 3 s)
+and by up to 28 cm in z at 3 s, so results computed with this repository can differ slightly from the paper's
+numbers. `kitscenes-e2e-eval build-eval-set --no-imu` generates the evaluation set with the paper's reference
+trajectories.
+
 ## License
 
 The code in this repository is licensed under Apache-2.0. See `LICENSE` and `NOTICE`.
