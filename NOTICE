@@ -3,3 +3,9 @@ Copyright 2026 Karlsruhe Institute of Technology (KIT),
 Institute of Measurement and Control Systems (MRT)
 
 This product includes software developed at KIT/MRT.
+
+The Apache License 2.0 does not apply to the folders whose README.md states
+another licence (listed in README.md, "License"). Currently:
+
+  data/  Derived from the KITScenes Multimodal dataset; under the dataset's
+         terms (CC BY-NC 4.0 and the KITScenes terms), see data/README.md.

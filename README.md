@@ -32,10 +32,15 @@ trajectories.
 
 ## License
 
-The code in this repository is licensed under Apache-2.0. See `LICENSE` and `NOTICE`.
+This repository is licensed under Apache-2.0 (see `LICENSE` and `NOTICE`), **except** for the folders listed
+below. Each of them states its own licence in its `README.md`, and that licence applies to every file in it:
 
-The KITScenes Multimodal **dataset** is not covered by this licence. Access is gated on Hugging Face; by
-requesting access you agree to use the data under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+| Folder | Licence |
+|---|---|
+| [`data/`](data/README.md) | derived from the KITScenes Multimodal dataset: the dataset's terms ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) and the KITScenes terms), not Apache-2.0 |
+
+The KITScenes Multimodal **dataset** itself is not covered by Apache-2.0 either. Access is gated on Hugging Face;
+by requesting access you agree to use the data under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
 together with the additional KITScenes terms on the
 [dataset page](https://huggingface.co/datasets/KIT-MRT/KITScenes-Multimodal).
 
