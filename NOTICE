@@ -7,5 +7,30 @@ This product includes software developed at KIT/MRT.
 The Apache License 2.0 does not apply to the folders whose README.md states
 another licence (listed in README.md, "License"). Currently:
 
-  data/  Derived from the KITScenes Multimodal dataset; under the dataset's
-         terms (CC BY-NC 4.0 and the KITScenes terms), see data/README.md.
+  data/         Derived from the KITScenes Multimodal dataset; under the dataset's
+                terms (CC BY-NC 4.0 and the KITScenes terms), see data/README.md.
+  docs/images/  Figures made from the dataset's images and maps; under the same
+                terms, see docs/images/README.md.
+
+inference/epona/run_epona.py follows the test scripts of Epona
+(https://github.com/Kevin-thu/Epona, scripts/test/test_nuplan.py and test_free.py):
+
+  Epona: Copyright (c) 2024 FoundationVision, MIT License.
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.

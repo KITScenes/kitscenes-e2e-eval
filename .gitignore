@@ -14,3 +14,7 @@ local/
 *.npz
 *.pth
 *.ckpt
+
+# Downloaded model code and weights (inference/*/run.sh)
+models/*
+!models/README.md

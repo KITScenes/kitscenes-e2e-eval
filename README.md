@@ -4,6 +4,11 @@ Evaluation of the KITScenes Multimodal end-to-end (planning) benchmark: models p
 future trajectory from the sensor data, and the predictions are scored against the recorded trajectory and the
 Lanelet2 HD map.
 
+![Zero-shot trajectory predictions for a u-turn in Frankfurt, in the front camera and on the HD map](docs/images/hero.jpg)
+
+*Command "u-turn": the recorded trajectory (GT) and the predictions of five zero-shot models (Epona in two variants), in the front camera
+(left) and on the HD map (right). Most models only begin the turn; SSR drives straight on.*
+
 **KITScenes:** [kitscenes.com](https://kitscenes.com/) · [dataset on Hugging Face](https://huggingface.co/datasets/KIT-MRT/KITScenes-Multimodal) · [paper](https://arxiv.org/abs/2606.02956) · [kitscenes API](https://github.com/KIT-MRT/kitscenes) · [all KITScenes repositories](https://github.com/KITScenes)
 
 > **Status:** under construction, towards the first release `0.1.0`. Available: the evaluation set and the
@@ -53,6 +58,7 @@ below. Each of them states its own licence in its `README.md`, and that licence 
 | Folder | Licence |
 |---|---|
 | [`data/`](data/README.md) | derived from the KITScenes Multimodal dataset: the dataset's terms ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) and the KITScenes terms), not Apache-2.0 |
+| [`docs/images/`](docs/images/README.md) | figures made from the dataset's images and maps: the dataset's terms, as `data/` |
 
 The KITScenes Multimodal **dataset** itself is not covered by Apache-2.0 either. Access is gated on Hugging Face;
 by requesting access you agree to use the data under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)

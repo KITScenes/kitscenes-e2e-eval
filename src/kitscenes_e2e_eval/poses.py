@@ -39,6 +39,25 @@ def quat_xyzw_to_matrix(q) -> np.ndarray:
     ])
 
 
+def matrix_to_quat_wxyz(R: np.ndarray) -> np.ndarray:
+    """Unit quaternion ``(qw, qx, qy, qz)`` of a (3, 3) rotation (Shepperd's method; the sign is not normalised)."""
+    R = np.asarray(R, dtype=np.float64)
+    trace = np.trace(R)
+    if trace > 0:
+        s = 0.5 / np.sqrt(trace + 1.0)
+        q = np.array([0.25 / s, (R[2, 1] - R[1, 2]) * s, (R[0, 2] - R[2, 0]) * s, (R[1, 0] - R[0, 1]) * s])
+    else:
+        i = int(np.argmax(np.diag(R)))
+        j, k = (i + 1) % 3, (i + 2) % 3
+        s = 2.0 * np.sqrt(1.0 + R[i, i] - R[j, j] - R[k, k])
+        q = np.zeros(4)
+        q[0] = (R[k, j] - R[j, k]) / s
+        q[i + 1] = 0.25 * s
+        q[j + 1] = (R[j, i] + R[i, j]) / s
+        q[k + 1] = (R[k, i] + R[i, k]) / s
+    return q / np.linalg.norm(q)
+
+
 def pose_to_matrix(pose) -> np.ndarray:
     """(4, 4) transform of a pose ``[x, y, z, roll, pitch, yaw]``."""
     x, y, z, roll, pitch, yaw = np.asarray(pose, dtype=np.float64)
