@@ -61,7 +61,7 @@ this repository.
 UniAD and DMAD use the same BEVFormer-style ego-state input as SSR, and the paper's runs had the same problem
 (see [inference/ssr/README.md](../ssr/README.md#changes-since-the-kitscenes-paper)): with the poses in the frame of
 the keyframe, the heading sits at the 0°/360° wrap, and for 253 of the 483 keyframes the models saw a heading
-change of ~360° between their input frames. hands over the poses in the rotated frame instead
+change of ~360° between their input frames. This adapter hands over the poses in the rotated frame instead
 (`--global-frame rotated`, the default); `--global-frame keyframe` (or `GLOBAL_FRAME=keyframe`) reproduces the
 paper's runs.
 

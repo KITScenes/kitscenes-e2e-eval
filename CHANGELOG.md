@@ -21,9 +21,10 @@ may change the interface and a patch release (`0.1.0` → `0.1.1`) fixes bugs.
 - Map compliance: interface only, reported as "—" until its release.
 - The core (evaluation, evaluation-set reader) runs on Python >= 3.8 with numpy >= 1.19, for old model
   environments ([docs/INSTALL.md](docs/INSTALL.md)).
-- Zero-shot inference for SSR, Epona, UniAD and DMAD (`inference/`), with shared adapter helpers
-  (`kitscenes_e2e_eval.adapters`).
+- Zero-shot inference for SSR, Epona, UniAD, DMAD, TransFuser, LTF and DiffusionDrive (`inference/`), with shared
+  adapter helpers (`kitscenes_e2e_eval.adapters`).
 - SSR, UniAD, DMAD: the ego poses are handed over in a frame rotated by 90°, away from the 0°/360° heading wrap
   that the KITScenes paper's runs hit (ADE@3s: SSR temporal 2.27 → 1.42, UniAD 2.32 → 1.33, DMAD 2.28 → 1.24);
   `--global-frame keyframe` reproduces the paper's runs.
-- Epona: a fixed random seed per keyframe, so results do not depend on the order or sharding of the keyframes.
+- Epona, DiffusionDrive: a fixed random seed per keyframe, so results do not depend on the order or sharding of
+  the keyframes.
