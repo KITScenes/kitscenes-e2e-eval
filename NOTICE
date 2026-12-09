@@ -34,3 +34,8 @@ inference/epona/run_epona.py follows the test scripts of Epona
   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
+
+inference/uniad_dmad/uniad.patch modifies UniAD (https://github.com/OpenDriveLab/UniAD,
+Copyright OpenDriveLab, Apache License 2.0): test-time guards for inputs without
+nuScenes labels. The patched files are not distributed here; the patch is applied
+to a UniAD checkout by inference/uniad_dmad/run.sh.
