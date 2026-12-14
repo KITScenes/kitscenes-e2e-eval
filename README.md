@@ -11,9 +11,10 @@ Lanelet2 HD map and the recorded lidar (collisions).
 
 **KITScenes:** [kitscenes.com](https://kitscenes.com/) · [dataset on Hugging Face](https://huggingface.co/datasets/KIT-MRT/KITScenes-Multimodal) · [paper](https://arxiv.org/abs/2606.02956) · [kitscenes API](https://github.com/KIT-MRT/kitscenes) · [all KITScenes repositories](https://github.com/KITScenes)
 
-> **Status:** under construction, towards the first release `0.1.0`. Available: the evaluation set, the
-> displacement errors (ADE / FDE), the map compliance (drivable area, lanelets, centreline distance), the
-> collision check against the recorded lidar and the inference scripts for the zero-shot baselines of the paper.
+> **Release `0.1.0`** ([CHANGELOG](CHANGELOG.md)): the evaluation set, the displacement errors (ADE / FDE), the
+> map compliance (drivable area, lanelets, centreline distance), the collision check against the recorded lidar
+> and the inference scripts for the zero-shot baselines of the paper. Before `1.0.0`, a minor release may still
+> change the interface.
 
 ## Quick start
 
@@ -33,6 +34,26 @@ kitscenes-e2e-eval evaluate --predictions my_model.jsonl --collision --workers 8
 | [docs/PREDICTION_FORMAT.md](docs/PREDICTION_FORMAT.md) | what a prediction file looks like |
 | [docs/METRICS.md](docs/METRICS.md) | how ADE / FDE (the paper's convention), the map compliance and the collision are computed |
 | [docs/EVAL_SET_FORMAT.md](docs/EVAL_SET_FORMAT.md) | the evaluation set and how it is generated |
+| [results/README.md](results/README.md) | results of the supported models (public adapters and the paper's runs) |
+
+## Supported models
+
+Published models, run zero-shot with their released weights; [`inference/`](inference/README.md) holds one
+adapter per model, [results/README.md](results/README.md) their results.
+
+| Model | Trained on | Cameras | Lidar | Past frames | Ego state | Command | Output | Inference |
+|---|---|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| [UniAD](https://arxiv.org/abs/2212.10156) | nuScenes | 6 | – | 2 | CAN bus | 3-way, 3 s | 3 s @ 2 Hz | [`uniad_dmad/`](inference/uniad_dmad/README.md) |
+| [DMAD](https://arxiv.org/abs/2502.07631) | nuScenes | 6 | – | 2 | CAN bus | 3-way, 3 s | 3 s @ 2 Hz | [`uniad_dmad/`](inference/uniad_dmad/README.md) |
+| [SSR](https://arxiv.org/abs/2409.18341) (non-temp. / temporal) | nuScenes | 6 | – | 0 / 2 | CAN bus | 3-way, 3 s | 3 s @ 2 Hz | [`ssr/`](inference/ssr/README.md) |
+| [Epona](https://arxiv.org/abs/2506.24113) (SS / AR, 10 / 100 steps) | nuPlan | 1 | – | 10 + poses | past poses | – | 3 s @ 5 Hz | [`epona/`](inference/epona/README.md) |
+| [TransFuser](https://arxiv.org/abs/2205.15997) | NAVSIM | 3 | ✓ | – | velocity, accel. | 4-way, 5 s | 4 s @ 2 Hz | [`navsim/`](inference/navsim/README.md) |
+| [LTF](https://arxiv.org/abs/2205.15997) | NAVSIM | 3 | – | – | velocity, accel. | 4-way, 5 s | 4 s @ 2 Hz | [`navsim/`](inference/navsim/README.md) |
+| [DiffusionDrive](https://arxiv.org/abs/2411.15139) | NAVSIM | 3 | ✓ | – | velocity, accel. | 4-way, 5 s | 4 s @ 2 Hz | [`navsim/`](inference/navsim/README.md) |
+
+CAN bus: the nuScenes ego-state vector (velocity, acceleration, yaw rate, heading), here derived from the
+recorded past poses. Command: 3-way = left / straight / right; 4-way adds "unknown", which is never issued
+here; the window (next 3 s or 5 s) matches the model's training. SS / AR: single-step / autoregressive rollout.
 
 ## Design: one evaluation-set file
 

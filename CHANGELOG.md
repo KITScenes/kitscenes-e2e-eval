@@ -4,9 +4,10 @@
 [Semantic Versioning](https://semver.org), like the kitscenes API: before `1.0.0`, a minor release (`0.1` → `0.2`)
 may change the interface and a patch release (`0.1.0` → `0.1.1`) fixes bugs.
 
-## Unreleased
+## 0.1.0 — 2026-12-14
 
-- Repository set up: licence, package skeleton.
+First release.
+
 - Evaluation-set format `kitscenes-e2e-eval/eval-set` v1 and driving-instructions format v1
   ([docs/EVAL_SET_FORMAT.md](docs/EVAL_SET_FORMAT.md)).
 - `data/`: the driving instructions of the `val` set (version 1.0.0, 483 keyframes), the evaluation set generated
@@ -39,3 +40,5 @@ may change the interface and a patch release (`0.1.0` → `0.1.1`) fixes bugs.
   `--global-frame keyframe` reproduces the paper's runs.
 - Epona, DiffusionDrive: a fixed random seed per keyframe, so results do not depend on the order or sharding of
   the keyframes.
+- `results/`: results of all supported models at 3 s and up to 5 s, for the public adapters and the KITScenes
+  paper's runs; README: list of the supported models with their training data and inputs.

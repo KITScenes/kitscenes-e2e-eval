@@ -9,7 +9,7 @@
    "val",
    "overlap_train_val"
   ],
-  "generator": "kitscenes-e2e-eval 0.1.0.dev0, kitscenes 0.2.0",
+  "generator": "kitscenes-e2e-eval 0.1.0, kitscenes 0.2.0",
   "orientation": "imu_refined",
   "orientation_fallbacks": 0,
   "hz": 10,

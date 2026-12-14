@@ -33,8 +33,8 @@ pytest                              # quick self-test, uses data/kitscenes_e2e_s
 
 ## 2. Model environments
 
-Every model runs in its own environment, set up as described in the model's folder under `inference/`
-(follows in a later release). Each of them also needs this package's core, which reads the evaluation set and
+Every model runs in its own environment, set up as described in the model's folder under
+[`inference/`](../inference/README.md). Each of them also needs this package's core, which reads the evaluation set and
 writes predictions. Install it **without dependencies**, so the model environment's own package versions stay
 untouched:
 
