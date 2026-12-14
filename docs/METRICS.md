@@ -125,3 +125,57 @@ centreline distance at 3 s, so curves over the horizon can be drawn from it. The
 compliance metrics "survival" and reported strict drivable compliance only, scored each model at its own rate, and
 its lanelet check and centreline distance also used non-vehicle lanelets; these differences change the paper's
 numbers by up to about one point and a few centimetres.
+
+## Collision
+
+`collision_free_3s`: the share of keyframes (%) in which the predicted vehicle box does not hit an obstacle of the
+recorded scene up to 3 s. It needs the [kitscenes API](https://github.com/KIT-MRT/kitscenes) and the dataset's
+`lidar_top` sweeps (`pip install ".[collision]"`, then `--collision` with `--root` or `$KITSCENES_ROOT`;
+`--workers N` reads the sweeps in parallel; [`collision.py`](../src/kitscenes_e2e_eval/collision.py)).
+
+**Non-reactive log replay.** At every grid time t the predicted box is placed into the scene as it was recorded at
+t: the top-lidar sweep of frame keyframe + 10 t, in the base frame of the recording vehicle at that frame (from the
+reference trajectory). The other road users move as recorded and do not react to the prediction. A prediction that
+is slower than the recorded drive can therefore be hit from behind by the vehicle that followed the recording car;
+this counts as a collision too, and the output gives the direction of each collision so that such cases can be
+separated.
+
+### Setup
+
+- **Time grid, footprint, heading:** as for the map compliance (5 Hz from the keyframe, 0.2 … 3.0 s; the
+  5.40 × 1.95 m box; heading from the previous 5 points). The predicted point and heading are transformed into the
+  base frame of the recording vehicle at the same time (full 3-D pose; the point lies on the keyframe's ground plane).
+- **Obstacles.** The sweep is motion-compensated to the frame time (kitscenes API, `deskew=True`, with the
+  orientation of the evaluation set, `meta.orientation`). Returns off the recording vehicle's own body are dropped
+  first, in the sweep as measured (deskewing would move them out of its box). Points between 1.5 m below and the
+  height of the top lidar (about 0.55–2.05 m above the road) count: lower ones are road, higher ones overhanging
+  (branches, signs, bridges). They are counted in 0.25 × 0.25 m cells aligned with the base frame; a cell with at
+  least 3 points is occupied, except inside the recording vehicle's own box.
+- **Keyframe score.** A keyframe collides at the first grid time at which the centre of an occupied cell lies inside
+  (or on the edge of) the predicted box. Its direction: `frontal` if all colliding cells are ahead of the box centre,
+  `rear` if all are behind it, `mixed_or_side` otherwise. The recorded drives are collision-free in all 483
+  keyframes.
+
+### Run time and cache
+
+Reading and motion-compensating the 15 sweeps of a keyframe takes about 15 s (about 2 CPU hours for the 483
+keyframes; `--workers 24` brings it to about 6 minutes). The occupancy layers depend only on the recorded scene, not
+on the predictions, so `--collision-cache [DIR]` stores them (default `~/.cache/kitscenes-e2e-eval/collision`):
+the first run computes and writes the missing ones, later runs read them, and then need neither the sweeps nor the
+kitscenes API. The results are identical with and without the cache. Each keyframe is one compressed `.npz` with
+the occupied cell indices (about 175 kB, 84 MB for the evaluation set), in a subfolder per parameter set (height band,
+cell size, points per cell, vehicle box, dataset release, orientation; listed in its `params.json`). Changing a
+parameter therefore uses a new subfolder; after updating the kitscenes API, delete the cache to recompute it.
+
+### Output and differences to the paper
+
+`--out` writes, per keyframe, `first_collision_s` (`null` if collision-free up to 3 s) and `direction`, and the
+summary counts the collisions by direction. A missing sweep is skipped and listed in `unchecked_s`.
+
+The KITScenes paper scored each model at its own rate (a 2 Hz model at 6 instead of 15 times), took the box
+heading from a window of 5 prediction steps (2.5 s at 2 Hz, 1 s at 5 Hz) with a forward bias in the first steps,
+and only considered obstacles within 25 m to the side. Run in the paper's convention, this implementation
+reproduces the paper's collision-free rates of all twelve models exactly; with the common grid and heading they
+change by −1.7 to +0.8 points (most for the 2 Hz models UniAD and DMAD, which are now checked as often as the others).
+(The paper's appendix describes the occupancy as built from the keyframe sweep; it is built from the sweep at each
+time step, as described here.)

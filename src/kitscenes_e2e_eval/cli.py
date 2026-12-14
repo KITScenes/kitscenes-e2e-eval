@@ -23,11 +23,13 @@ def _evaluate(args) -> int:
     from kitscenes_e2e_eval.metrics import HORIZONS_S, MAIN_HORIZON_S, paper_round
     from kitscenes_e2e_eval.predictions import load_predictions
 
+    from kitscenes_e2e_eval.collision import COLLISION_METRICS
     from kitscenes_e2e_eval.map_compliance import MAP_METRICS
 
     eval_set = load_eval_set(args.eval_set)
     result = evaluate(eval_set, load_predictions(args.predictions), extrapolate=args.extrapolate,
-                      map_compliance=args.map, root=args.root)
+                      map_compliance=args.map, root=args.root, collision=args.collision, workers=args.workers,
+                      collision_cache=args.collision_cache)
     s = result["summary"]
     print(f"{args.predictions}: {result['n']} keyframes" + (" (extrapolated beyond the predictions)" if args.extrapolate else ""))
     print("horizon  " + "  ".join(f"{h}s".rjust(6) for h in HORIZONS_S))
@@ -42,6 +44,13 @@ def _evaluate(args) -> int:
             for k in MAP_METRICS))
     else:
         print(f"note: {m['note']}")
+    c = result["collision"]
+    if c["evaluated"]:
+        v = c[COLLISION_METRICS[0]]
+        print(f"collision-free @3s: {'—' if v is None else f'{v:.1f} %'}" + ("" if v is None else " (collisions by direction: "
+              + ", ".join(f"{k} {n}" for k, n in c["collisions_by_direction"].items()) + ")"))
+    else:
+        print(f"note: {c['note']}")
     if args.out:
         result["eval_set"] = {k: eval_set["meta"][k] for k in ("name", "dataset_release", "orientation",
                                                               "driving_instructions_version")}
@@ -54,6 +63,7 @@ def _evaluate(args) -> int:
 def _table(args) -> int:
     from kitscenes_e2e_eval.build_eval_set import load_eval_set
     from kitscenes_e2e_eval.evaluate import evaluate
+    from kitscenes_e2e_eval import collision
     from kitscenes_e2e_eval.map_compliance import NOT_EVALUATED_MESSAGE, evaluate_map_many
     from kitscenes_e2e_eval.predictions import load_predictions
     from kitscenes_e2e_eval.report import results_table
@@ -70,6 +80,11 @@ def _table(args) -> int:
         maps = evaluate_map_many(eval_set, preds, args.root, progress=True)
         for name, r in results:
             r["map"] = maps[name]
+    if args.collision:  # all files at once, so that every sweep is read only once
+        coll = collision.evaluate_collision_many(eval_set, preds, args.root, args.workers, progress=True,
+                                                 cache_dir=args.collision_cache)
+        for name, r in results:
+            r["collision"] = coll[name]
     table = results_table(results)
     meta = eval_set["meta"]
     caption = (f"Evaluation set `{meta['name']}` ({len(eval_set['records'])} keyframes, dataset {meta['dataset_release']}, "
@@ -77,12 +92,20 @@ def _table(args) -> int:
     text = caption + "\n\n" + table + "\n"
     if not args.map:
         text += f"\nNote: {NOT_EVALUATED_MESSAGE}.\n"
+    if not args.collision:
+        text += f"\nNote: {collision.NOT_EVALUATED_MESSAGE}.\n"
     print(text, end="")
     if args.out:
         with open(args.out, "w") as f:
             f.write(text)
         print(f"→ {args.out}")
     return 0
+
+
+def _default_cache_dir() -> str:
+    from kitscenes_e2e_eval.collision import default_cache_dir
+
+    return str(default_cache_dir())
 
 
 def main(argv=None) -> int:
@@ -101,7 +124,7 @@ def main(argv=None) -> int:
     p.add_argument("--ids", nargs="+", default=None, help="keep only these keyframe ids (smoke-test files)")
     p.set_defaults(func=_build_eval_set)
 
-    p = sub.add_parser("evaluate", help="score a prediction file (ADE / FDE, with --map the map compliance)")
+    p = sub.add_parser("evaluate", help="score a prediction file (ADE / FDE; --map: map compliance; --collision: collision)")
     p.add_argument("--predictions", required=True, help="prediction file (JSON Lines)")
     p.add_argument("--eval-set", default="data/kitscenes_e2e_val.json.gz", help="evaluation set (.json or .json.gz)")
     p.add_argument("--out", default=None, help="write per-record and aggregated results as JSON")
@@ -109,7 +132,14 @@ def main(argv=None) -> int:
                    help="extend predictions linearly beyond their last point (the paper's 5 s supplementary table)")
     p.add_argument("--map", action="store_true",
                    help="also evaluate the map compliance (needs lanelet2, pip install \".[map]\", and the dataset)")
-    p.add_argument("--root", default=None, help="dataset root for --map (default: $KITSCENES_ROOT)")
+    p.add_argument("--collision", action="store_true",
+                   help="also evaluate the collision against the recorded lidar (needs the kitscenes API, "
+                        "pip install \".[collision]\", and the dataset's lidar_top sweeps)")
+    p.add_argument("--workers", type=int, default=1, help="parallel processes reading the sweeps for --collision")
+    p.add_argument("--collision-cache", nargs="?", const=_default_cache_dir(), default=None, metavar="DIR",
+                   help="cache the occupancy layers of --collision: read them from DIR, computing and storing the "
+                        "missing ones (default DIR: ~/.cache/kitscenes-e2e-eval/collision); same results")
+    p.add_argument("--root", default=None, help="dataset root for --map and --collision (default: $KITSCENES_ROOT)")
     p.set_defaults(func=_evaluate)
 
     p = sub.add_parser("table", help="results table (Markdown) for several prediction files")
@@ -119,6 +149,10 @@ def main(argv=None) -> int:
     p.add_argument("--out", default=None, help="also write the table to this Markdown file")
     p.add_argument("--extrapolate", action="store_true", help="as for evaluate")
     p.add_argument("--map", action="store_true", help="as for evaluate")
+    p.add_argument("--collision", action="store_true", help="as for evaluate")
+    p.add_argument("--workers", type=int, default=1, help="as for evaluate")
+    p.add_argument("--collision-cache", nargs="?", const=_default_cache_dir(), default=None, metavar="DIR",
+                   help="as for evaluate")
     p.add_argument("--root", default=None, help="as for evaluate")
     p.set_defaults(func=_table)
 

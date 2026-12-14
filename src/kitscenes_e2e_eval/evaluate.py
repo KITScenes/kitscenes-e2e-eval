@@ -6,6 +6,7 @@ from typing import Dict, List, Optional
 
 import numpy as np
 
+from kitscenes_e2e_eval import collision as _collision
 from kitscenes_e2e_eval.map_compliance import evaluate_map, not_evaluated
 from kitscenes_e2e_eval.metrics import HORIZONS_S, MAIN_HORIZON_S, displacement_errors
 from kitscenes_e2e_eval.predictions import Prediction, check_coverage
@@ -26,13 +27,16 @@ def _mean(values: List[Optional[float]]) -> Optional[float]:
 
 
 def evaluate(eval_set: dict, predictions: Dict[str, Prediction], extrapolate: bool = False,
-             map_compliance: bool = False, root=None) -> dict:
-    """Per-record and aggregated displacement errors, and optionally the map compliance.
+             map_compliance: bool = False, root=None, collision: bool = False, workers: int = 1,
+             collision_cache=None) -> dict:
+    """Per-record and aggregated displacement errors, and optionally the map compliance and the collision.
 
-    Returns ``{"n": .., "summary": {"ade_3s": .., ...}, "map": {...}, "by_scenario": {scenario: {"n": ..,
+    Returns ``{"n": .., "summary": {"ade_3s": .., ...}, "map": {...}, "collision": {...}, "by_scenario": {scenario: {"n": ..,
     "ade_3s": ..}}, "records": {id: {...}}}``. Every record of the evaluation set must have a prediction.
     ``map_compliance=True`` needs lanelet2 and the dataset's maps (``root``, default ``$KITSCENES_ROOT``);
-    otherwise ``map`` says it was not evaluated.
+    otherwise ``map`` says it was not evaluated. ``collision=True`` needs the kitscenes API and the dataset's
+    lidar_top sweeps (``workers`` parallel readers, ``collision_cache`` a cache folder for the occupancy
+    layers); otherwise ``collision`` says it was not evaluated.
     """
     records = eval_set["records"]
     check_coverage(predictions, (r["id"] for r in records))
@@ -53,4 +57,7 @@ def evaluate(eval_set: dict, predictions: Dict[str, Prediction], extrapolate: bo
 
     return {"n": len(records), "extrapolate": extrapolate, "summary": summary,
             "map": evaluate_map(eval_set, predictions, root) if map_compliance else not_evaluated(),
+            "collision": (_collision.evaluate_collision(eval_set, predictions, root, workers, cache_dir=collision_cache)
+                          if collision
+                          else _collision.not_evaluated()),
             "by_scenario": by_scenario, "records": per_record}

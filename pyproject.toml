@@ -8,7 +8,7 @@ dynamic = ["version"]  # src/kitscenes_e2e_eval/_version.py
 description = "Evaluation of the KITScenes Multimodal end-to-end (planning) benchmark."
 readme = "README.md"
 license = { text = "Apache-2.0" }  # LICENSE and NOTICE are included by setuptools by default
-authors = [{ name = "Frank Bieder" }, { name = "Fabian Konstantinidis" }]
+authors = [{ name = "Frank Bieder" }, { name = "Fabian Konstantinidis" }, { name = "Julian Truetsch" }, { name = "Willi Poh" }]  # Truetsch, Poh: collision check
 requires-python = ">=3.8"  # the core runs in old model environments; the "build" extra (kitscenes API) needs 3.9
 dependencies = ["numpy>=1.19"]
 classifiers = [
@@ -23,6 +23,8 @@ classifiers = [
 build = ["kitscenes @ git+https://github.com/KIT-MRT/kitscenes.git@v0.2.0"]
 # Only for the map-compliance metrics (--map); needs the dataset's maps.
 map = ["lanelet2>=1.2"]
+# Only for the collision (--collision); reads the dataset's lidar_top sweeps.
+collision = ["kitscenes @ git+https://github.com/KIT-MRT/kitscenes.git@v0.2.0"]
 test = ["pytest"]
 
 [project.urls]

@@ -24,6 +24,12 @@ may change the interface and a patch release (`0.1.0` → `0.1.1`) fixes bugs.
   ([docs/METRICS.md](docs/METRICS.md)). Differences to the KITScenes paper: one grid instead of each model's own
   rate, the paved metric, vehicle lanelets only in the lanelet check and the centreline distance, and "compliance"
   instead of "survival". `kitscenes-e2e-eval table --map` loads each map once for all files.
+- Collision (`--collision`, extra `collision` = kitscenes API, the dataset's `lidar_top` sweeps): collision-free
+  rate at 3 s against the recorded lidar as a non-reactive log replay, with the direction of each collision.
+  Same grid, box and heading as the map compliance; differences to the KITScenes paper: one grid instead of each
+  model's own rate, the map-compliance heading, no lateral range limit ([docs/METRICS.md](docs/METRICS.md)).
+  `--workers` reads the sweeps in parallel; `--collision-cache` keeps the occupancy layers for later runs, which
+  then need neither the sweeps nor the kitscenes API.
 - The core (evaluation, evaluation-set reader) runs on Python >= 3.8 with numpy >= 1.19, for old model
   environments ([docs/INSTALL.md](docs/INSTALL.md)).
 - Zero-shot inference for SSR, Epona, UniAD, DMAD, TransFuser, LTF and DiffusionDrive (`inference/`), with shared

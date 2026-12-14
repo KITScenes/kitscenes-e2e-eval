@@ -25,6 +25,6 @@ def test_map_not_evaluated_by_default():
 def test_table_sorted_by_ade_with_dashes_for_map():
     table = results_table([("worse", _results(2.0)), ("better", _results(0.5))])
     rows = table.splitlines()[2:]
-    assert rows[0].startswith("| better | 0.50 | 0.50 | — | — | — | — |")
-    assert rows[1].startswith("| worse | 2.00 | 2.00 | — | — | — | — |")
-    assert "Drv. strict ↑ | Drv. paved ↑ | Lanelet ↑ | CL dist. ↓" in table.splitlines()[0]
+    assert rows[0].startswith("| better | 0.50 | 0.50 | — | — | — | — | — |")
+    assert rows[1].startswith("| worse | 2.00 | 2.00 | — | — | — | — | — |")
+    assert "Drv. strict ↑ | Drv. paved ↑ | Lanelet ↑ | CL dist. ↓ | Coll.-free ↑" in table.splitlines()[0]
