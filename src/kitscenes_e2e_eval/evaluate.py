@@ -6,7 +6,7 @@ from typing import Dict, List, Optional
 
 import numpy as np
 
-from kitscenes_e2e_eval.map_compliance import evaluate_map
+from kitscenes_e2e_eval.map_compliance import evaluate_map, not_evaluated
 from kitscenes_e2e_eval.metrics import HORIZONS_S, MAIN_HORIZON_S, displacement_errors
 from kitscenes_e2e_eval.predictions import Prediction, check_coverage
 
@@ -25,11 +25,14 @@ def _mean(values: List[Optional[float]]) -> Optional[float]:
     return float(np.mean(values))
 
 
-def evaluate(eval_set: dict, predictions: Dict[str, Prediction], extrapolate: bool = False) -> dict:
-    """Per-record and aggregated displacement errors.
+def evaluate(eval_set: dict, predictions: Dict[str, Prediction], extrapolate: bool = False,
+             map_compliance: bool = False, root=None) -> dict:
+    """Per-record and aggregated displacement errors, and optionally the map compliance.
 
-    Returns ``{"n": .., "summary": {"ade_3s": .., ...}, "by_scenario": {scenario: {"n": .., "ade_3s": ..}},
-    "records": {id: {...}}}``. Every record of the evaluation set must have a prediction.
+    Returns ``{"n": .., "summary": {"ade_3s": .., ...}, "map": {...}, "by_scenario": {scenario: {"n": ..,
+    "ade_3s": ..}}, "records": {id: {...}}}``. Every record of the evaluation set must have a prediction.
+    ``map_compliance=True`` needs lanelet2 and the dataset's maps (``root``, default ``$KITSCENES_ROOT``);
+    otherwise ``map`` says it was not evaluated.
     """
     records = eval_set["records"]
     check_coverage(predictions, (r["id"] for r in records))
@@ -49,4 +52,5 @@ def evaluate(eval_set: dict, predictions: Dict[str, Prediction], extrapolate: bo
     by_scenario = {s: {"n": len(v), main: _mean(v)} for s, v in sorted(groups.items())}
 
     return {"n": len(records), "extrapolate": extrapolate, "summary": summary,
-            "map": evaluate_map(eval_set, predictions), "by_scenario": by_scenario, "records": per_record}
+            "map": evaluate_map(eval_set, predictions, root) if map_compliance else not_evaluated(),
+            "by_scenario": by_scenario, "records": per_record}

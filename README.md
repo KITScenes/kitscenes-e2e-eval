@@ -11,9 +11,9 @@ Lanelet2 HD map.
 
 **KITScenes:** [kitscenes.com](https://kitscenes.com/) · [dataset on Hugging Face](https://huggingface.co/datasets/KIT-MRT/KITScenes-Multimodal) · [paper](https://arxiv.org/abs/2606.02956) · [kitscenes API](https://github.com/KIT-MRT/kitscenes) · [all KITScenes repositories](https://github.com/KITScenes)
 
-> **Status:** under construction, towards the first release `0.1.0`. Available: the evaluation set and the
-> displacement errors (ADE / FDE). Following: map compliance (drivable area, lanelets, centreline distance) and
-> the inference scripts for the zero-shot baselines of the paper.
+> **Status:** under construction, towards the first release `0.1.0`. Available: the evaluation set, the
+> displacement errors (ADE / FDE), the map compliance (drivable area, lanelets, centreline distance) and the
+> inference scripts for the zero-shot baselines of the paper.
 
 ## Quick start
 
@@ -21,13 +21,15 @@ Lanelet2 HD map.
 pip install -e .                                          # numpy only; full setup: docs/INSTALL.md
 kitscenes-e2e-eval evaluate --predictions my_model.jsonl  # ADE / FDE against data/kitscenes_e2e_val.json.gz
 kitscenes-e2e-eval table --predictions "Model A=a.jsonl" "Model B=b.jsonl"   # results table (Markdown)
+pip install -e ".[map]"                                   # lanelet2, for the map compliance
+kitscenes-e2e-eval evaluate --predictions my_model.jsonl --map   # + map compliance ($KITSCENES_ROOT = dataset root)
 ```
 
 | Document | Content |
 |---|---|
 | [docs/INSTALL.md](docs/INSTALL.md) | environments: one for evaluation, one per model for inference |
 | [docs/PREDICTION_FORMAT.md](docs/PREDICTION_FORMAT.md) | what a prediction file looks like |
-| [docs/METRICS.md](docs/METRICS.md) | how ADE / FDE are computed (the paper's convention) |
+| [docs/METRICS.md](docs/METRICS.md) | how ADE / FDE (the paper's convention) and the map compliance are computed |
 | [docs/EVAL_SET_FORMAT.md](docs/EVAL_SET_FORMAT.md) | the evaluation set and how it is generated |
 
 ## Design: one evaluation-set file

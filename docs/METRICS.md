@@ -23,4 +23,105 @@ evaluation set).
 
 ## Map compliance
 
-Drivable-area and lanelet compliance and the centreline distance will follow in a later release.
+Three compliance metrics test the predicted vehicle footprint against the scene's Lanelet2 map; a fourth measures how
+far the predicted path runs from the lane centre. They need lanelet2 and the dataset's maps
+(`pip install ".[map]"`, then `--map` with `--root` or `$KITSCENES_ROOT`; [INSTALL.md](INSTALL.md)). All checks are
+2-D point queries against the lanelet layer of the map ([`lanelet_map.py`](../src/kitscenes_e2e_eval/lanelet_map.py)).
+
+| Metric | Question | Reported |
+|---|---|---|
+| `drivable_compliance_strict_3s` | does the car stay on surface that a car may use? | % of keyframes |
+| `drivable_compliance_paved_3s` | does the car stay on the paved road? | % of keyframes |
+| `lanelet_compliance_3s` | does the car follow the lane structure? | % of keyframes |
+| `centerline_dist_3s` | how far from the middle of a lane does the path run? | median over keyframes, m |
+
+### Setup
+
+- **Time grid.** Every prediction is put on the 5 Hz grid 0.2, 0.4, …, 3.0 s by linear interpolation that starts at
+  the keyframe, (0, 0) at t = 0. Nothing is extrapolated: a 2 Hz prediction's 0.2 s point lies on the line from the
+  keyframe to its 0.5 s point (unlike for ADE, where the first segment is extended backwards). 5 Hz predictions are
+  used unchanged, 10 Hz ones at every second point. A prediction that does not reach 3 s gets no map metrics (`—`).
+  One grid for every model matters: scored at its own rate, a 2 Hz model would be checked at 6 instead of 15 times
+  and fail less often.
+- **Map frame.** The points (z = 0 in the base frame) are placed in the map with the record's `keyframe_pose_world`
+  and `map_origin` (`lanelet2.projection.UtmProjector`); maps are loaded with `lanelet2.io.loadRobust`, which drops
+  malformed primitives and keeps the rest.
+- **Footprint.** At each grid time the vehicle is a 5.40 × 1.95 m box centred on the predicted point (2.7 m front
+  and rear, 0.975 m left and right). The recording car, a BMW 7 Series G12 (long wheelbase), is 5.24–5.26 × 1.90 m
+  without mirrors, so the box is slightly conservative. The box heading is the direction from the mean of the
+  previous 5 points (keyframe included) to the point; while the displacement is below 0.1 m (a standing car) the
+  previous heading is kept, starting from the keyframe heading. The four corners are tested; the centre is not,
+  since a box whose centre leaves the road already has corners outside.
+- **Keyframe score.** For each check, a keyframe's first failure time is the earliest grid time at which any corner
+  fails. A keyframe is **compliant** if it has none up to 3 s; a compliance metric is the share of compliant
+  keyframes. One corner at one grid time is enough, so the metrics are deliberately strict: the recorded drives
+  themselves are compliant in about 91 % (strict) to 96 % (paved) of the keyframes, mostly because human drivers
+  touch bicycle lanes or the lanelets do not cover the full road width.
+
+### Drivable compliance, strict
+
+A corner passes if it lies inside at least one lanelet that Lanelet2's German traffic rules allow for vehicles:
+
+```python
+rules = traffic_rules.create(Locations.Germany, Participants.Vehicle)
+hits  = geometry.findWithin2d(map.laneletLayer, BasicPoint2d(x, y), 0.0)   # every lanelet containing the point
+ok    = any(rules.canPass(ll) for _, ll in hits)
+```
+
+`canPass` is true for subtype `road` and false for `bicycle_lane`, `crosswalk`, `emergency_lane` and `bus_lane`.
+A corner fails off the map (sidewalk, parking area, beyond the mapped region) or when it is only on such a lanelet;
+a crosswalk drawn over a road passes, because the road lanelet is hit too.
+
+### Drivable compliance, paved
+
+As strict, but `bicycle_lane`, `emergency_lane` and `bus_lane` lanelets also pass. Marked bicycle lanes next to the
+road are often only a painted strip that cars touch in normal driving. Off-map corners and corners only on a
+crosswalk still fail. Strict follows Lanelet2's rules literally; paved asks only whether the car left the road.
+
+### Lanelet compliance
+
+Each corner is walked along its points through the vehicle routing graph `routing.RoutingGraph(map, rules)`. Only
+lanelets that vehicles may use count. Each point is
+
+- **valid**: the first point in a vehicle lanelet, or a point whose vehicle lanelets intersect the *acceptable set*
+  of the previous such point;
+- **non-consecutive**: in none of the acceptable lanelets (across a solid line, into the opposite direction), or only
+  on non-vehicle lanelets (bicycle lane, crosswalk);
+- **off-map**: in no lanelet.
+
+The acceptable set is the point's own lanelets plus every lanelet within 3 hops, one hop being any of
+
+```python
+graph.following(ll, withLaneChanges=True)   # successors and the lane changes the marking allows (dashed line)
+graph.previous(ll, withLaneChanges=True)    # predecessors
+graph.adjacentLeft(ll), graph.adjacentRight(ll)   # only across a type=virtual boundary
+```
+
+Three hops absorb skipped lanelets (urban lanelets are often 2–4 m long; a 0.2 s step at 14 m/s is 2.8 m).
+Predecessors are included because on roads mapped in both directions sub-metre map noise can put the trajectory
+into the lanelet of the opposite direction. Virtual boundaries split one physical lane and are not markings, so
+crossing them is always allowed. Each point in a vehicle lanelet defines the next acceptable set (a single jump is
+counted once and the walk continues from there); off-map and non-vehicle-only points keep the previous one. A
+keyframe fails at the first point that is not valid. Every point that fails strict drivable compliance is not valid
+either, and solid lines fail in addition, so lanelet compliance is the strictest of the three.
+
+### Centreline distance
+
+For the predicted point at 3 s (the centre, not the corners), the distance to the nearest centreline among the 5
+nearest vehicle lanelets:
+
+```python
+near = geometry.findNearest(vehicle_lanelets.laneletLayer, p, 5)   # lanelets with rules.canPass only
+d    = min(geometry.distanceToCenterline2d(ll, p) for _, ll in near)
+```
+
+It is the median over keyframes, in metres, and not a pass/fail check. A small distance means the path ends near
+*some* lane's centre, not necessarily the right one (overlapping lanelets at intersections offer several).
+
+### Output and differences to the paper
+
+`--out` writes, per keyframe, the first failure time of each check (`null` if compliant up to 3 s) and the
+centreline distance at 3 s, so curves over the horizon can be drawn from it. The KITScenes paper called the
+compliance metrics "survival" and reported strict drivable compliance only, scored each model at its own rate, and
+its lanelet check and centreline distance also used non-vehicle lanelets; these differences change the paper's
+numbers by up to about one point and a few centimetres.

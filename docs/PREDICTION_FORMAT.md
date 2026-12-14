@@ -18,11 +18,12 @@ A prediction file is a JSON Lines file (`.jsonl`) with one line per keyframe of 
   the top lidar ([EVAL_SET_FORMAT.md](EVAL_SET_FORMAT.md#conventions)). The keyframe itself (t = 0) is not part of
   the trajectory.
 - **Length:** at least 2 points. A horizon is scored only if the trajectory reaches it: a 3 s prediction gets
-  ADE/FDE at 1, 2 and 3 s (see [METRICS.md](METRICS.md)).
+  ADE/FDE at 1, 2 and 3 s (see [METRICS.md](METRICS.md)). The map compliance needs at least 3 s.
 - **Completeness:** every keyframe of the evaluation set needs exactly one prediction, and there must be none for
   other keyframes; the evaluation stops with an error otherwise.
 
 ```bash
 kitscenes-e2e-eval evaluate --predictions my_model.jsonl                 # data/kitscenes_e2e_val.json.gz
 kitscenes-e2e-eval evaluate --predictions my_model.jsonl --out results.json
+kitscenes-e2e-eval evaluate --predictions my_model.jsonl --map           # + map compliance (lanelet2, dataset maps)
 ```

@@ -18,7 +18,12 @@ may change the interface and a patch release (`0.1.0` → `0.1.1`) fixes bugs.
   scenario, JSON output; no extrapolation beyond a prediction's last point unless `--extrapolate`
   ([docs/METRICS.md](docs/METRICS.md), [docs/PREDICTION_FORMAT.md](docs/PREDICTION_FORMAT.md)).
 - `kitscenes-e2e-eval table`: Markdown results table for several prediction files.
-- Map compliance: interface only, reported as "—" until its release.
+- Map compliance (`--map`, extra `map` = lanelet2, the dataset's maps): drivable-area compliance strict (vehicle
+  lanelets) and paved (bicycle, emergency and bus lanes too), lanelet compliance (routing graph) and the
+  centreline distance at 3 s, on one 5 Hz grid interpolated from the keyframe for every model
+  ([docs/METRICS.md](docs/METRICS.md)). Differences to the KITScenes paper: one grid instead of each model's own
+  rate, the paved metric, vehicle lanelets only in the lanelet check and the centreline distance, and "compliance"
+  instead of "survival". `kitscenes-e2e-eval table --map` loads each map once for all files.
 - The core (evaluation, evaluation-set reader) runs on Python >= 3.8 with numpy >= 1.19, for old model
   environments ([docs/INSTALL.md](docs/INSTALL.md)).
 - Zero-shot inference for SSR, Epona, UniAD, DMAD, TransFuser, LTF and DiffusionDrive (`inference/`), with shared

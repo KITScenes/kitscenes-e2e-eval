@@ -21,6 +21,8 @@ classifiers = [
 [project.optional-dependencies]
 # Only for generating the evaluation set (kitscenes-e2e-eval build-eval-set); the evaluation does not need it.
 build = ["kitscenes @ git+https://github.com/KIT-MRT/kitscenes.git@v0.2.0"]
+# Only for the map-compliance metrics (--map); needs the dataset's maps.
+map = ["lanelet2>=1.2"]
 test = ["pytest"]
 
 [project.urls]

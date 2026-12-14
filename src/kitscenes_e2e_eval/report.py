@@ -9,9 +9,10 @@ from kitscenes_e2e_eval.metrics import MAIN_HORIZON_S, paper_round
 ADE = f"ade_{MAIN_HORIZON_S}s"
 FDE = f"fde_{MAIN_HORIZON_S}s"
 MAP_HEADERS = {
-    MAP_METRICS[0]: "Drv. surv. ↑",
-    MAP_METRICS[1]: "Lanelet surv. ↑",
-    MAP_METRICS[2]: "CL dist. ↓",
+    MAP_METRICS[0]: "Drv. strict ↑",
+    MAP_METRICS[1]: "Drv. paved ↑",
+    MAP_METRICS[2]: "Lanelet ↑",
+    MAP_METRICS[3]: "CL dist. ↓",
 }
 
 
