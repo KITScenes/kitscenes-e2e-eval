@@ -1,12 +1,13 @@
-# TransFuser, LTF and DiffusionDrive (NAVSIM)
+# TransFuser, LTF, DiffusionDrive and EgoStatusMLP (NAVSIM)
 
-Three planners trained on [NAVSIM](https://github.com/autonomousvision/navsim) (nuPlan / OpenScene), with their
+Four planners trained on [NAVSIM](https://github.com/autonomousvision/navsim) (nuPlan / OpenScene), with their
 released weights:
 
 | Model | Code (licence) | Weights | Input |
 |---|---|---|---|
 | TransFuser | [autonomousvision/navsim](https://github.com/autonomousvision/navsim) `0a380a9` (Apache-2.0) | `transfuser_seed_0.ckpt` ([navsim_baselines](https://huggingface.co/autonomousvision/navsim_baselines)) | 3 front cameras, lidar, ego state |
 | LTF (Latent TransFuser) | as TransFuser | `ltf_seed_0.ckpt` | 3 front cameras, ego state |
+| EgoStatusMLP (ego-state baseline) | as TransFuser | `ego_status_mlp_seed_0.ckpt` | ego state only (velocity, acceleration, command) |
 | DiffusionDrive | [hustvl/DiffusionDrive](https://github.com/hustvl/DiffusionDrive) `9b52ed0` (MIT) | `diffusiondrive_navsim_88p1_PDMS` ([hustvl/DiffusionDrive](https://huggingface.co/hustvl/DiffusionDrive)) | 3 front cameras, lidar, ego state |
 
 The upstream code runs unchanged. DiffusionDrive's config holds the authors' local paths for its ResNet-34
@@ -40,6 +41,7 @@ does not matter as long as the checkout is the one that is imported (`run.sh` ch
 ```bash
 MODEL=transfuser     KITSCENES_ROOT=/path/to/kitscenes bash inference/navsim/run.sh   # NAVSIM environment
 MODEL=ltf            KITSCENES_ROOT=/path/to/kitscenes bash inference/navsim/run.sh   # NAVSIM environment
+MODEL=ego_status_mlp KITSCENES_ROOT=/path/to/kitscenes bash inference/navsim/run.sh   # NAVSIM environment
 MODEL=diffusiondrive KITSCENES_ROOT=/path/to/kitscenes bash inference/navsim/run.sh   # DiffusionDrive environment
 ```
 

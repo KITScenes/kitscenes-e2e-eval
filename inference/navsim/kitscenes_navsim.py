@@ -131,13 +131,16 @@ class KITScenesNavsim:
         points[4] = cloud.attrs['ring'][keep]
         return points
 
-    def agent_input(self, index):
+    def agent_input(self, index, sensors=True):
+        """NAVSIM's AgentInput for one keyframe; with sensors=False only the ego state (EgoStatusMLP)."""
         record = self.records[index]
         scene = self.dataset.scene(record['scene_id'])
         z_offset = NAVSIM_GROUND_Z + scene.road_height_m   # base origin above the road -> NAVSIM's ego frame
         velocity, acceleration = ego_velocity_acceleration(record)
         ego = EgoStatus(ego_pose=np.zeros(3, dtype=np.float32), ego_velocity=velocity,
                         ego_acceleration=acceleration, driving_command=driving_command(record))
+        if not sensors:
+            return AgentInput(ego_statuses=[ego], cameras=[], lidars=[])
         frame = scene[int(record['keyframe'])]
         lidar = Lidar(self.lidar(frame, z_offset))
         return AgentInput(ego_statuses=[ego], cameras=[self.cameras(record, z_offset, frame)], lidars=[lidar])

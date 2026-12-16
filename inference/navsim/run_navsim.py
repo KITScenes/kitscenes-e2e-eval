@@ -1,7 +1,7 @@
-"""Run the unmodified NAVSIM planners (TransFuser, LTF, DiffusionDrive) on the KITScenes evaluation set.
+"""Run the unmodified NAVSIM planners (TransFuser, LTF, DiffusionDrive, EgoStatusMLP) on the KITScenes evaluation set.
 
 The model's code must come first on PYTHONPATH (run.sh does this):
-  transfuser, ltf  -> NAVSIM (autonomousvision/navsim)
+  transfuser, ltf, ego_status_mlp -> NAVSIM (autonomousvision/navsim)
   diffusiondrive   -> DiffusionDrive (hustvl/DiffusionDrive, its own fork of NAVSIM)
 Both install a package called ``navsim``, so they need separate environments.
 
@@ -29,6 +29,7 @@ MODELS = {
     'transfuser': 'transfuser_seed_0.ckpt',       # camera + lidar
     'ltf': 'ltf_seed_0.ckpt',                     # camera only (latent lidar)
     'diffusiondrive': 'diffusiondrive_navsim_88p1_PDMS.pth',
+    'ego_status_mlp': 'ego_status_mlp_seed_0.ckpt',  # ego state only (velocity, acceleration, command)
 }
 DD_BACKBONE = 'resnet34_a1_in1k_pytorch_model.bin'
 DD_ANCHORS = 'kmeans_navsim_traj_20.npy'
@@ -55,6 +56,12 @@ def build_agent(model, checkpoint_dir):
                                   plan_anchor_path=str(checkpoint_dir / DD_ANCHORS))
         agent = TransfuserAgent(config=config, lr=6e-4, checkpoint_path=str(checkpoint_dir / MODELS[model]))
         sampling = config.trajectory_sampling
+    elif model == 'ego_status_mlp':
+        from navsim.agents.ego_status_mlp_agent import EgoStatusMLPAgent
+        # hidden_layer_dim as in NAVSIM's config (agent/ego_status_mlp_agent.yaml)
+        agent = EgoStatusMLPAgent(hidden_layer_dim=512, lr=1e-4, checkpoint_path=str(checkpoint_dir / MODELS[model]))
+        agent.initialize()   # strict checkpoint load
+        sampling = agent._trajectory_sampling
     else:
         from navsim.agents.transfuser.transfuser_agent import TransfuserAgent
         from navsim.agents.transfuser.transfuser_config import TransfuserConfig
@@ -90,7 +97,7 @@ def main():
     rows = []
     for index in tqdm(range(args.start, end), desc=args.model):
         record = dataset.records[index]
-        agent_input = dataset.agent_input(index)
+        agent_input = dataset.agent_input(index, sensors=args.model != 'ego_status_mlp')
         features = {}
         for builder in builders:
             features.update(builder.compute_features(agent_input))

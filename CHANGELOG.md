@@ -8,6 +8,8 @@ may change the interface and a patch release (`0.1.0` → `0.1.1`) fixes bugs.
 
 - NAVSIM adapter: the camera images are read through the kitscenes API (`Frame.image`) instead of from the file
   paths; the inputs are bit-identical (the ring cameras ship no image correction).
+- NAVSIM: EgoStatusMLP, NAVSIM's ego-state-only baseline (`MODEL=ego_status_mlp`, released weights), as a reference
+  for how much the sensors add.
 
 ## 0.1.0 — 2026-12-14
 

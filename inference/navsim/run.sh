@@ -2,6 +2,7 @@
 # TransFuser, LTF or DiffusionDrive (NAVSIM) on the KITScenes evaluation set.
 # Run in the model's environment (inference/navsim/README.md) from the repository root:
 #   MODEL=transfuser     KITSCENES_ROOT=/path/to/kitscenes bash inference/navsim/run.sh
+#   MODEL=ego_status_mlp KITSCENES_ROOT=/path/to/kitscenes bash inference/navsim/run.sh
 #   MODEL=ltf            KITSCENES_ROOT=/path/to/kitscenes bash inference/navsim/run.sh
 #   MODEL=diffusiondrive KITSCENES_ROOT=/path/to/kitscenes bash inference/navsim/run.sh
 # Writes outputs/<model>/predictions.jsonl. Overrides (environment variables):
@@ -10,17 +11,17 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-MODEL="${MODEL:?set MODEL to transfuser, ltf or diffusiondrive}"
+MODEL="${MODEL:?set MODEL to transfuser, ltf, ego_status_mlp or diffusiondrive}"
 NAVSIM_COMMIT=0a380a9063d7162ec93d0f51e9990ebac585f720           # autonomousvision/navsim
 DIFFUSIONDRIVE_COMMIT=9b52ed0ec06b073d82d6f392ab084c7b301c8681   # hustvl/DiffusionDrive
 HF=https://huggingface.co
 
 case "$MODEL" in
-    transfuser|ltf)
+    transfuser|ltf|ego_status_mlp)
         URL=https://github.com/autonomousvision/navsim.git COMMIT=$NAVSIM_COMMIT DEFAULT_CODE=navsim ;;
     diffusiondrive)
         URL=https://github.com/hustvl/DiffusionDrive.git COMMIT=$DIFFUSIONDRIVE_COMMIT DEFAULT_CODE=DiffusionDrive ;;
-    *) echo "MODEL must be transfuser, ltf or diffusiondrive" >&2; exit 2 ;;
+    *) echo "MODEL must be transfuser, ltf, ego_status_mlp or diffusiondrive" >&2; exit 2 ;;
 esac
 EVAL_SET="$(realpath -m "${EVAL_SET:-$REPO/data/kitscenes_e2e_val.json.gz}")"
 OUTPUT_DIR="$(realpath -m "${OUTPUT_DIR:-$REPO/outputs/$MODEL}")"
@@ -52,6 +53,9 @@ case "$MODEL" in
     ltf)
         fetch ltf_seed_0.ckpt "$HF/autonomousvision/navsim_baselines/resolve/main/ltf/ltf_seed_0.ckpt" \
             d08e97ba6beb937412697d619171553041622859e026a06935a2e0e118e6309d ;;
+    ego_status_mlp)
+        fetch ego_status_mlp_seed_0.ckpt "$HF/autonomousvision/navsim_baselines/resolve/main/ego_status_mlp/ego_status_mlp_seed_0.ckpt" \
+            87d75b0f43d077ac3531370d7cccac98656d4e9b5ce5fa6618e28b7358b3a86b ;;
     diffusiondrive)
         fetch diffusiondrive_navsim_88p1_PDMS.pth "$HF/hustvl/DiffusionDrive/resolve/main/diffusiondrive_navsim_88p1_PDMS" \
             008ffc39cc6c57ff9007025217e601f408818afa036c0bae4e543907993a005b
