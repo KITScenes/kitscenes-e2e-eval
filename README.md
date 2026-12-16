@@ -11,10 +11,10 @@ Lanelet2 HD map and the recorded lidar (collisions).
 
 **KITScenes:** [kitscenes.com](https://kitscenes.com/) · [dataset on Hugging Face](https://huggingface.co/datasets/KIT-MRT/KITScenes-Multimodal) · [paper](https://arxiv.org/abs/2606.02956) · [kitscenes API](https://github.com/KIT-MRT/kitscenes) · [all KITScenes repositories](https://github.com/KITScenes)
 
-> **Release `0.1.0`** ([CHANGELOG](CHANGELOG.md)): the evaluation set, the displacement errors (ADE / FDE), the
+> **Release `0.2.0`** ([CHANGELOG](CHANGELOG.md)): the evaluation set, the displacement errors (ADE / FDE), the
 > map compliance (drivable area, lanelets, centreline distance), the collision check against the recorded lidar
-> and the inference scripts for the zero-shot baselines of the paper. Before `1.0.0`, a minor release may still
-> change the interface.
+> and the inference scripts for the zero-shot baselines of the paper; new in `0.2.0`: NVIDIA's Alpamayo models
+> and NAVSIM's EgoStatusMLP baseline. Before `1.0.0`, a minor release may still change the interface.
 
 ## Quick start
 
@@ -50,10 +50,15 @@ adapter per model, [results/README.md](results/README.md) their results.
 | [TransFuser](https://arxiv.org/abs/2205.15997) | NAVSIM | 3 | ✓ | – | velocity, accel. | 4-way, 5 s | 4 s @ 2 Hz | [`navsim/`](inference/navsim/README.md) |
 | [LTF](https://arxiv.org/abs/2205.15997) | NAVSIM | 3 | – | – | velocity, accel. | 4-way, 5 s | 4 s @ 2 Hz | [`navsim/`](inference/navsim/README.md) |
 | [DiffusionDrive](https://arxiv.org/abs/2411.15139) | NAVSIM | 3 | ✓ | – | velocity, accel. | 4-way, 5 s | 4 s @ 2 Hz | [`navsim/`](inference/navsim/README.md) |
+| [EgoStatusMLP](https://github.com/autonomousvision/navsim) | NAVSIM | – | – | – | velocity, accel. | 4-way, 5 s | 4 s @ 2 Hz | [`navsim/`](inference/navsim/README.md) |
+| [Alpamayo 1](https://huggingface.co/nvidia/Alpamayo-R1-10B) | NVIDIA data | 4 | – | 3 | past poses | – | 6.4 s @ 10 Hz | [`alpamayo/`](inference/alpamayo/README.md) |
+| [Alpamayo 1.5](https://huggingface.co/nvidia/Alpamayo-1.5-10B) (± instruction) | NVIDIA data | 4 | – | 3 | past poses | – / text, 5 s | 6.4 s @ 10 Hz | [`alpamayo/`](inference/alpamayo/README.md) |
+| [Alpamayo 2 Edge](https://huggingface.co/nvidia/Alpamayo2-Edge) | NVIDIA data | 6 | – | 2–4 | past poses | text, 5 s | 6.4 s @ 10 Hz | [`alpamayo/`](inference/alpamayo/README.md) |
 
 CAN bus: the nuScenes ego-state vector (velocity, acceleration, yaw rate, heading), here derived from the
 recorded past poses. Command: 3-way = left / straight / right; 4-way adds "unknown", which is never issued
-here; the window (next 3 s or 5 s) matches the model's training. SS / AR: single-step / autoregressive rollout.
+here; the window (next 3 s or 5 s) matches the model's training; text = navigation instruction ("Turn left" /
+"Turn right" / "Continue straight"). SS / AR: single-step / autoregressive rollout. Past frames per camera.
 
 ## Design: one evaluation-set file
 

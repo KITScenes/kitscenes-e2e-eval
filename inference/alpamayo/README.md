@@ -108,32 +108,28 @@ keyframes into shards for several GPUs; `--save-images N` stores the rendered in
 - **Output:** the first 5 s of the planned (x, y) in the base frame at the keyframe, without an offset.
 
 `CAMERAS=stitched` fills each virtual camera from all six ring cameras instead (each pixel from the camera that
-sees it closest to its optical axis), so that the 120° cameras are mostly filled. It is not the main
-configuration, as no other model gets merged camera images; we ran it once as a comparison for Alpamayo 1 and
-Alpamayo 2 Edge.
+sees it closest to its optical axis). It is not the benchmark configuration, as no other model gets merged
+camera images.
 
 ## Results
 
-All 483 keyframes of the evaluation set (dataset v2.0.0), one sample per keyframe, scored with
+All 483 keyframes of the evaluation set (dataset v2.0.0), one sample per keyframe, single cameras, scored with
 `kitscenes-e2e-eval table --map --collision` (docs/METRICS.md):
 
-| Model | Cameras | ADE@3s ↓ | FDE@3s ↓ | Drivable (strict) ↑ | Lanelet ↑ | Collision-free ↑ |
-|---|---|---|---|---|---|---|
-| Alpamayo 1 | single | **0.74** | **1.81** | 86.1 | 83.9 | **99.6** |
-| Alpamayo 1.5 | single | 0.87 | 2.09 | 86.1 | 83.2 | 98.6 |
-| Alpamayo 1.5 + instruction | single | 0.88 | 2.11 | 85.5 | 82.8 | 98.1 |
-| Alpamayo 2 Edge + instruction | single | 0.77 | 1.89 | **87.4** | **84.7** | 98.3 |
-| Alpamayo 1 | stitched | 0.79 | 1.95 | 87.0 | 84.9 | 99.8 |
-| Alpamayo 2 Edge + instruction | stitched | 0.70 | 1.71 | 88.0 | 84.5 | 98.8 |
+| Model | ADE@3s ↓ | FDE@3s ↓ | Drivable (strict) ↑ | Lanelet ↑ | Collision-free ↑ |
+|---|---|---|---|---|---|
+| Alpamayo 1 | **0.74** | **1.81** | 86.1 | 83.9 | **99.6** |
+| Alpamayo 1.5 | 0.87 | 2.09 | 86.1 | 83.2 | 98.6 |
+| Alpamayo 1.5 + instruction | 0.88 | 2.11 | 85.5 | 82.8 | 98.1 |
+| Alpamayo 2 Edge + instruction | 0.77 | 1.89 | **87.4** | **84.7** | 98.3 |
 
-The first four rows are the main configuration; best values in bold among them. Filling the cameras from all
-ring cameras (stitched) helps Alpamayo 2 Edge (ADE@3s 0.77 → 0.70) and not Alpamayo 1 (0.74 → 0.79). The
-navigation instruction hardly changes Alpamayo 1.5's scores.
+The navigation instruction hardly changes Alpamayo 1.5's scores. All columns and the other models:
+[results/README.md](../../results/README.md).
 
 ## Limits of the comparison
 
 - **Camera coverage:** KITScenes cannot fill NVIDIA's 120° cameras from one camera, so the models see black
-  borders they never saw in training. `CAMERAS=stitched` shows how much this matters.
+  borders they never saw in training.
 - **Typical rig, not the training rig per clip:** one median rig stands for all of NVIDIA's vehicles.
 - **One sample per keyframe:** the score is of one sampled trajectory, as for every other model here. Scores
   that keep the best of several samples (minADE over k samples) are not comparable with these numbers.

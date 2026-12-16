@@ -4,7 +4,9 @@
 [Semantic Versioning](https://semver.org), like the kitscenes API: before `1.0.0`, a minor release (`0.1` → `0.2`)
 may change the interface and a patch release (`0.1.0` → `0.1.1`) fixes bugs.
 
-## Unreleased
+## 0.2.0 — 2026-12-16
+
+New models; the evaluation and the evaluation set are unchanged, the results of the 0.1.0 models too.
 
 - NAVSIM adapter: the camera images are read through the kitscenes API (`Frame.image`) instead of from the file
   paths; the inputs are bit-identical (the ring cameras ship no image correction).
@@ -13,6 +15,7 @@ may change the interface and a patch release (`0.1.0` → `0.1.1`) fixes bugs.
 - Alpamayo 1, Alpamayo 1.5 (with or without navigation instruction) and Alpamayo 2 Edge (NVIDIA), released
   weights (`inference/alpamayo/`). The camera rig is read from the user's own copy of PhysicalAI-AV
   (`make_rig.py`); the repository holds no calibration values.
+- `results/README.md`: EgoStatusMLP and the Alpamayo models.
 
 ## 0.1.0 — 2026-12-14
 
