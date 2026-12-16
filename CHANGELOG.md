@@ -10,6 +10,9 @@ may change the interface and a patch release (`0.1.0` → `0.1.1`) fixes bugs.
   paths; the inputs are bit-identical (the ring cameras ship no image correction).
 - NAVSIM: EgoStatusMLP, NAVSIM's ego-state-only baseline (`MODEL=ego_status_mlp`, released weights), as a reference
   for how much the sensors add.
+- Alpamayo 1, Alpamayo 1.5 (with or without navigation instruction) and Alpamayo 2 Edge (NVIDIA), released
+  weights (`inference/alpamayo/`). The camera rig is read from the user's own copy of PhysicalAI-AV
+  (`make_rig.py`); the repository holds no calibration values.
 
 ## 0.1.0 — 2026-12-14
 
