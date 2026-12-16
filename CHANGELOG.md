@@ -4,6 +4,11 @@
 [Semantic Versioning](https://semver.org), like the kitscenes API: before `1.0.0`, a minor release (`0.1` → `0.2`)
 may change the interface and a patch release (`0.1.0` → `0.1.1`) fixes bugs.
 
+## Unreleased
+
+- NAVSIM adapter: the camera images are read through the kitscenes API (`Frame.image`) instead of from the file
+  paths; the inputs are bit-identical (the ring cameras ship no image correction).
+
 ## 0.1.0 — 2026-12-14
 
 First release.

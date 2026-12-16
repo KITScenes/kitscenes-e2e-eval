@@ -3,9 +3,10 @@
 All three consume one frame through NAVSIM's ``TransfuserFeatureBuilder``, which this adapter feeds unchanged
 with a NAVSIM ``AgentInput``:
 
-- **Cameras:** the three front ring cameras are resampled into NAVSIM's (nuPlan's) CAM_L0, CAM_F0 and CAM_R0
-  (intrinsics and mounting rotation, 1920x1080) by :func:`kitscenes_e2e_eval.adapters.virtual_camera_warp`;
-  the feature builder then stitches and crops them as in training.
+- **Cameras:** the three front ring cameras, read through the kitscenes API (``Frame.image``), are resampled
+  into NAVSIM's (nuPlan's) CAM_L0, CAM_F0 and CAM_R0 (intrinsics and mounting rotation, 1920x1080) by
+  :func:`kitscenes_e2e_eval.adapters.virtual_camera_warp`; the feature builder then stitches and crops them as
+  in training.
 - **Lidar:** the top lidar sweep at the keyframe, motion-compensated by the kitscenes API, in the base frame
   raised so that the road lies at NAVSIM's ground height. Returns from the ego vehicle's own body are removed
   (NAVSIM's point clouds have none).
@@ -23,7 +24,7 @@ import numpy as np
 
 from navsim.common.dataclasses import AgentInput, Camera, Cameras, EgoStatus, Lidar
 
-from kitscenes_e2e_eval.adapters import (camera_calibration, command, dataset_root, image_path, past_poses,
+from kitscenes_e2e_eval.adapters import (camera_calibration, camera_name, command, dataset_root, past_poses,
                                          virtual_camera_warp)
 from kitscenes_e2e_eval.build_eval_set import load_eval_set
 
@@ -85,7 +86,7 @@ class KITScenesNavsim:
     """``AgentInput`` per keyframe of the evaluation set."""
 
     def __init__(self, eval_set_path, root=None):
-        import kitscenes  # the lidar is read through the kitscenes API (pip install ".[build]")
+        import kitscenes  # lidar and camera images are read through the kitscenes API (pip install ".[build]")
 
         self.eval_set = load_eval_set(eval_set_path)
         self.records = self.eval_set['records']
@@ -100,15 +101,13 @@ class KITScenesNavsim:
     def __len__(self):
         return len(self.records)
 
-    def cameras(self, record, z_offset):
+    def cameras(self, record, z_offset, frame):
+        """The three front cameras of the kitscenes ``frame`` (the keyframe), warped into NAVSIM's cameras."""
         cams: Dict[str, Camera] = {}
         for name, short in SOURCE_CAMERA.items():
             K, R, t = camera_calibration(record, short)
-            path = image_path(self.root, self.eval_set, record, short, record['keyframe'])
-            bgr = cv2.imread(str(path))
-            if bgr is None:
-                raise FileNotFoundError(path)
-            image = cv2.warpPerspective(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB),
+            rgb = frame.image(camera_name(self.eval_set, short))   # kitscenes API: decoded RGB, image corrections applied
+            image = cv2.warpPerspective(rgb,
                                         virtual_camera_warp(K, R, NAVSIM_K, NAVSIM_ROTATION[name]), NAVSIM_SIZE,
                                         flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
                                         borderMode=cv2.BORDER_CONSTANT, borderValue=0)
@@ -139,5 +138,6 @@ class KITScenesNavsim:
         velocity, acceleration = ego_velocity_acceleration(record)
         ego = EgoStatus(ego_pose=np.zeros(3, dtype=np.float32), ego_velocity=velocity,
                         ego_acceleration=acceleration, driving_command=driving_command(record))
-        lidar = Lidar(self.lidar(scene[int(record['keyframe'])], z_offset))
-        return AgentInput(ego_statuses=[ego], cameras=[self.cameras(record, z_offset)], lidars=[lidar])
+        frame = scene[int(record['keyframe'])]
+        lidar = Lidar(self.lidar(frame, z_offset))
+        return AgentInput(ego_statuses=[ego], cameras=[self.cameras(record, z_offset, frame)], lidars=[lidar])
